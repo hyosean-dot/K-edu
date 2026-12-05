@@ -102,16 +102,16 @@ function draw(t){
 
   for(let x=474;x<550;x+=2){
     let d=(x-512)/38,k=Math.max(0,1-d*d);
-    let seam=583+1.8*Math.cos(d*2.5);
-    let heightMult=(vowelType==='A')?0.95:(vowelType==='IE')?.52:(vowelType==='O')?.88:.68;
+    let seam=598+2.0*Math.cos(d*2.5);
+    let heightMult=(vowelType==='A')?1.0:(vowelType==='IE')?.54:(vowelType==='O')?.92:.7;
     let widthMult=(vowelType==='IE')?1.06:(vowelType==='U'||vowelType==='O')?.86:1.0;
-    let openH=level*10.2*k*heightMult;
-    let up=seam-openH*0.34-(joy?1.2:0)*k;
-    let down=seam+openH*0.66;
+    let openH=level*11.0*k*heightMult;
+    let up=seam-openH*0.35-(joy?1.2:0)*k;
+    let down=seam+openH*0.65;
     let dx=512+(x-512)*widthMult-round*1.3*d*k;
     let ww=2.25*widthMult;
 
-    ctx.drawImage(img,x*W,562*H,2.2*W,(seam-562)*H,dx,562,ww,Math.max(0,up-562));
+    ctx.drawImage(img,x*W,576*H,2.2*W,(seam-576)*H,dx,576,ww,Math.max(0,up-576));
     if(down-up>0.6){
       ctx.fillStyle='#5c2832';
       ctx.fillRect(dx,up,ww,down-up);
@@ -120,7 +120,7 @@ function draw(t){
         ctx.fillRect(dx,up,ww,(down-up)*0.2);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.2*W,(618-seam)*H,dx,down,ww,Math.max(0,618-down));
+    ctx.drawImage(img,x*W,seam*H,2.2*W,(632-seam)*H,dx,down,ww,Math.max(0,632-down));
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
