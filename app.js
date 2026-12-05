@@ -1,21 +1,9 @@
 const $=id=>document.getElementById(id),cv=$('face'),ctx=cv.getContext('2d'),img=new Image(),synth=window.speechSynthesis,R=window.SpeechRecognition||window.webkitSpeechRecognition;
 let mode='idle',auto=false,rec=null,restart,commit,epoch=0,controller,history=[],lastResult=0,cadence=640,speech=null,mood='차분함',level=0,round=0,lastDraw=0,tilt=0,nod=0,lastActivity=performance.now(),watch;
 
-const detailBox=$('detailBox'),adultBox=$('adult');
-if(detailBox&&adultBox){
-  detailBox.addEventListener('toggle',()=>{
-    if(detailBox.open)adultBox.disabled=false;
-  });
-  adultBox.addEventListener('change',()=>{
-    if(!detailBox.open&&adultBox.checked){
-      adultBox.checked=false;
-      adultBox.disabled=true;
-      setSummary('상세 안내를 먼저 펼쳐 확인해 주세요.');
-    }
-  });
-}
-
 let vowelType='A';
+
+const isAgreed=()=>($('adult')?$('adult').checked:true);
 
 function summarize(t){
   const clean=(t||'').replace(/\s+/g,' ').trim();
@@ -108,27 +96,27 @@ function draw(t){
 
   let W=img.naturalWidth/1024,H=img.naturalHeight/1024;
 
-  for(let x=456;x<568;x+=2){
-    let d=(x-512)/56,k=Math.max(0,1-d*d);
-    let edge=Math.exp(-((Math.abs(d)-.88)**2)/.035);
-    let seam=580+2.5*Math.cos(d*3.2);
-    let heightMult=(vowelType==='A')?1.05:(vowelType==='IE')?.6:(vowelType==='O')?.95:.75;
-    let widthMult=(vowelType==='IE')?1.12:(vowelType==='U'||vowelType==='O')?.82:1.0;
-    let up=seam-level*3*k*heightMult-(joy?2.5:soft?-0.8:0)*edge;
-    let down=up+level*13*k*heightMult;
-    let dx=512+(x-512)*widthMult-round*2.2*d*k;
-    let ww=2.6*widthMult;
+  for(let x=468;x<556;x+=2){
+    let d=(x-512)/44,k=Math.max(0,1-d*d);
+    let seam=580+2*Math.cos(d*2.8);
+    let heightMult=(vowelType==='A')?0.85:(vowelType==='IE')?.48:(vowelType==='O')?.78:.62;
+    let widthMult=(vowelType==='IE')?1.06:(vowelType==='U'||vowelType==='O')?.88:1.0;
+    let openH=level*9.5*k*heightMult;
+    let up=seam-openH*0.35-(joy?1.5:0)*k;
+    let down=seam+openH*0.65;
+    let dx=512+(x-512)*widthMult-round*1.4*d*k;
+    let ww=2.4*widthMult;
 
-    ctx.drawImage(img,x*W,556*H,2.4*W,(seam-556)*H,dx,556,ww,up-556);
-    if(down-up>.4){
-      ctx.fillStyle='#592830';
+    ctx.drawImage(img,x*W,560*H,2.2*W,(seam-560)*H,dx,560,ww,up-560);
+    if(down-up>0.6){
+      ctx.fillStyle='#5c2832';
       ctx.fillRect(dx,up,ww,down-up);
-      if(level>.5&&k>.25){
-        ctx.fillStyle='#d8bdb2';
-        ctx.fillRect(dx,up,ww,(down-up)*.2);
+      if(level>0.55&&k>0.3){
+        ctx.fillStyle='#dcc2b7';
+        ctx.fillRect(dx,up,ww,(down-up)*0.22);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.4*W,(624-seam)*H,dx,down,ww,624-down);
+    ctx.drawImage(img,x*W,seam*H,2.2*W,(616-seam)*H,dx,down,ww,616-down);
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
@@ -173,7 +161,7 @@ u.onend=()=>{if(id!==epoch)return;clearTimeout(watch);if(start&&s.length>3)speed
 u.onerror=()=>finish(true);
 watch=setTimeout(()=>{if(id!==epoch)return;u.onend=u.onerror=u.onstart=u.onboundary=null;synth.cancel();finish(true)},Math.max(9000,s.length*450+4000));synth.speak(u)}next()}
 
-async function send(s){if(!s.trim()||mode!=='idle')return;s=s.trim().slice(0,1000);lastActivity=now();endRec();$('entry').value='';mode='wait';sayStatus('세라가 답을 생각하고 있습니다…');line('나',s);let id=epoch,turns=[...history.slice(-8),{role:'user',text:s}];controller=new AbortController();let timer=setTimeout(()=>controller?.abort(),32000);try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Adult-Consent':$('adult').checked?'yes':'no'},body:JSON.stringify({turns}),signal:controller.signal});let d=await r.json();if(id!==epoch)return;if(!r.ok||!d.text)throw Error(d.error||'연결하지 못했습니다.');history=[...turns,{role:'model',text:d.text}];line('세라',d.text);speak(d.text)}catch(e){if(id===epoch){halt();$('entry').value=s;sayStatus(e.name==='SyntaxError'?'서버 배포가 필요합니다. 미리듣기는 사용할 수 있습니다.':e.message)}}finally{clearTimeout(timer)}}
+async function send(s){if(!s.trim()||mode!=='idle')return;s=s.trim().slice(0,1000);lastActivity=now();endRec();$('entry').value='';mode='wait';sayStatus('세라가 답을 생각하고 있습니다…');line('나',s);let id=epoch,turns=[...history.slice(-8),{role:'user',text:s}];controller=new AbortController();let timer=setTimeout(()=>controller?.abort(),32000);try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Adult-Consent':isAgreed()?'yes':'no'},body:JSON.stringify({turns}),signal:controller.signal});let d=await r.json();if(id!==epoch)return;if(!r.ok||!d.text)throw Error(d.error||'연결하지 못했습니다.');history=[...turns,{role:'model',text:d.text}];line('세라',d.text);speak(d.text)}catch(e){if(id===epoch){halt();$('entry').value=s;sayStatus(e.name==='SyntaxError'?'서버 배포가 필요합니다. 미리듣기는 사용할 수 있습니다.':e.message)}}finally{clearTimeout(timer)}}
 
 $('form').onsubmit=e=>{e.preventDefault();if(mode!=='idle'){let was=auto;halt();auto=was;if(was)$('mic').textContent='음성 종료'}send($('entry').value)};
 $('mic').onclick=()=>{lastActivity=now();if(auto)return halt();halt();auto=true;$('mic').textContent='음성 종료';listen()};
