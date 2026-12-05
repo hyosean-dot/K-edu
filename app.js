@@ -100,10 +100,10 @@ function draw(t){
 
   let W=img.naturalWidth/1024,H=img.naturalHeight/1024;
 
-  // Lip center line calibrated to seam: 580
+  // Lip center line calibrated to seam: 578
   for(let x=474;x<550;x+=2){
     let d=(x-512)/38,k=Math.max(0,1-d*d);
-    let seam=580+1.8*Math.cos(d*2.5);
+    let seam=578+1.8*Math.cos(d*2.5);
     let heightMult=(vowelType==='A')?1.08:(vowelType==='IE')?.58:(vowelType==='O')?.95:.75;
     let widthMult=(vowelType==='IE')?1.06:(vowelType==='U'||vowelType==='O')?.86:1.0;
     let openH=level*14.0*k*heightMult;
@@ -112,7 +112,7 @@ function draw(t){
     let dx=512+(x-512)*widthMult-round*1.5*d*k;
     let ww=2.25*widthMult;
 
-    ctx.drawImage(img,x*W,558*H,2.2*W,(seam-558)*H,dx,558,ww,Math.max(0,up-558));
+    ctx.drawImage(img,x*W,556*H,2.2*W,(seam-556)*H,dx,556,ww,Math.max(0,up-556));
     if(down-up>0.6){
       ctx.fillStyle='#4f2029';
       ctx.fillRect(dx,up,ww,down-up);
@@ -121,7 +121,7 @@ function draw(t){
         ctx.fillRect(dx,up,ww,(down-up)*0.22);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.2*W,(614-seam)*H,dx,down,ww,Math.max(0,614-down));
+    ctx.drawImage(img,x*W,seam*H,2.2*W,(612-seam)*H,dx,down,ww,Math.max(0,612-down));
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
