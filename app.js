@@ -100,10 +100,10 @@ function draw(t){
 
   let W=img.naturalWidth/1024,H=img.naturalHeight/1024;
 
-  // Lip center line calibrated to seam: 600
+  // Lip center line calibrated to seam: 605
   for(let x=474;x<550;x+=2){
     let d=(x-512)/38,k=Math.max(0,1-d*d);
-    let seam=600+1.8*Math.cos(d*2.5);
+    let seam=605+1.8*Math.cos(d*2.5);
     let heightMult=(vowelType==='A')?1.08:(vowelType==='IE')?.58:(vowelType==='O')?.95:.75;
     let widthMult=(vowelType==='IE')?1.06:(vowelType==='U'||vowelType==='O')?.86:1.0;
     let openH=level*14.0*k*heightMult;
@@ -112,7 +112,7 @@ function draw(t){
     let dx=512+(x-512)*widthMult-round*1.5*d*k;
     let ww=2.25*widthMult;
 
-    ctx.drawImage(img,x*W,578*H,2.2*W,(seam-578)*H,dx,578,ww,Math.max(0,up-578));
+    ctx.drawImage(img,x*W,583*H,2.2*W,(seam-583)*H,dx,583,ww,Math.max(0,up-583));
     if(down-up>0.6){
       ctx.fillStyle='#4f2029';
       ctx.fillRect(dx,up,ww,down-up);
@@ -121,7 +121,7 @@ function draw(t){
         ctx.fillRect(dx,up,ww,(down-up)*0.22);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.2*W,(634-seam)*H,dx,down,ww,Math.max(0,634-down));
+    ctx.drawImage(img,x*W,seam*H,2.2*W,(639-seam)*H,dx,down,ww,Math.max(0,639-down));
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
@@ -146,7 +146,7 @@ function draw(t){
 function endRec(){clearTimeout(restart);clearTimeout(commit);if(rec){let r=rec;rec=null;r.onresult=r.onend=r.onerror=null;try{r.abort()}catch{}}}
 function halt(){epoch++;endRec();clearTimeout(watch);auto=false;controller?.abort();speech=null;mode='idle';synth?.cancel();$('mic').textContent='음성 시작';$('tone').textContent='차분함';sayStatus('대화를 멈췄습니다.')}
 function again(delay){clearTimeout(restart);if(auto)restart=setTimeout(listen,delay)}
-function deadline(s){let open=/(그런데|그리고|그래서|음|어|저기|하면|지만|는데|하고|다가|,|…)$/.test(s),done=/[.!?。！？]$|(?:요|니다|까요|어요)$/.test(s);return Math.round(clip(cadence*.65+(open?1650:done?350:850),650,2900))}
+function deadline(s){let open=/(그런데|그리고|그래서|음|어|저기|하면|지만|는데|하고|다가|,|…)$/.test(s),done=/[.!?。！？]$\vert{}(?:요\vert{}니다\vert{}까요\vert{}어요)$/.test(s);return Math.round(clip(cadence*.65+(open?1650:done?350:850),650,2900))}
 function listen(){if(!auto||rec||mode!=='idle')return;let r=rec=new R();r.lang='ko-KR';r.interimResults=true;r.continuous=true;let base=$('entry').value.trim();sayStatus('듣고 있습니다…');r.onspeechstart=()=>{lastActivity=now();if(rec===r)clearTimeout(commit)};r.onresult=e=>{if(rec!==r)return;lastActivity=now();let text=Array.from(e.results,z=>z[0].transcript).join(' ').trim(),s=(base+' '+text).trim().slice(0,1000);$('entry').value=s;setSummary(`듣는 중: ${s}`);let t=now(),gap=t-lastResult;if(gap>150&&gap<2500)cadence=.78*cadence+.22*gap;lastResult=t;clearTimeout(commit);if(s)commit=setTimeout(()=>send(s),deadline(s)+(e.results[e.results.length-1].isFinal?0:550))};r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;halt();sayStatus('마이크를 사용할 수 없습니다. 글로 입력해 주세요.')};r.onend=()=>{if(rec!==r)return;rec=null;again(220)};try{r.start()}catch{halt();sayStatus('마이크를 시작할 수 없습니다. 글로 입력할 수 있습니다.')}}
 function feeling(s){
   if(/놀랍|정말[!?]|세상에|깜짝|뜻밖/.test(s))return '놀람';
@@ -168,9 +168,4 @@ watch=setTimeout(()=>{if(id!==epoch)return;u.onend=u.onerror=u.onstart=u.onbound
 
 async function send(s){if(!s.trim()||mode!=='idle')return;s=s.trim().slice(0,1000);lastActivity=now();endRec();$('entry').value='';mode='wait';sayStatus('세라가 답을 생각하고 있습니다…');line('나',s);let id=epoch,turns=[...history.slice(-8),{role:'user',text:s}];controller=new AbortController();let timer=setTimeout(()=>controller?.abort(),32000);try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Adult-Consent':isAgreed()?'yes':'no'},body:JSON.stringify({turns}),signal:controller.signal});let d=await r.json();if(id!==epoch)return;if(!r.ok||!d.text)throw Error(d.error||'연결하지 못했습니다.');history=[...turns,{role:'model',text:d.text}];line('세라',d.text);speak(d.text)}catch(e){if(id===epoch){halt();$('entry').value=s;sayStatus(e.name==='SyntaxError'?'서버 배포가 필요합니다. 미리듣기는 사용할 수 있습니다.':e.message)}}finally{clearTimeout(timer)}}
 
-$('form').onsubmit=e=>{e.preventDefault();if(mode!=='idle'){let was=auto;halt();auto=was;if(was)$('mic').textContent='음성 종료'}send($('entry').value)};
-$('mic').onclick=()=>{lastActivity=now();if(auto)return halt();halt();auto=true;$('mic').textContent='음성 종료';listen()};
-$('stop').onclick=halt;
-$('demo').onclick=()=>{halt();let s='만나서 반가워요! 혹시 질문이 있으신가요? 죄송하지만 천천히 말씀해 주세요.';line('미리듣기',s);speak(s)};
-if(!R||!window.isSecureContext){$('mic').disabled=true;$('mic').textContent='글 전용'}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+$('form').onsubmit=e=>{e.preventDefault();if(mode!=='idle'){let was=auto;halt();auto=was;if(was)$('mic').textContent='음성 종료'}send($('entry').value)};$('mic').onclick=()=>{lastActivity=now();if(auto)return halt();halt();auto=
