@@ -114,11 +114,11 @@ function draw(t){
 
     ctx.drawImage(img,x*W,553*H,2.2*W,(seam-553)*H,dx,553,ww,Math.max(0,up-553));
     if(down-up>0.6){
-      ctx.fillStyle='#4f2029';
+      ctx.fillStyle='#3b151c';
       ctx.fillRect(dx,up,ww,down-up);
-      if(level>0.55&&k>0.32){
-        ctx.fillStyle='#dfd0c8';
-        ctx.fillRect(dx,up,ww,(down-up)*0.22);
+      if(level>0.62&&k>0.38){
+        ctx.fillStyle='#78323d';
+        ctx.fillRect(dx,up,ww,(down-up)*0.18);
       }
     }
     ctx.drawImage(img,x*W,seam*H,2.2*W,(609-seam)*H,dx,down,ww,Math.max(0,609-down));
