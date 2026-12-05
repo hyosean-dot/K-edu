@@ -16,9 +16,6 @@ if(detailBox&&adultBox){
 }
 
 let vowelType='A';
-let blinkFactor=0;
-let nextBlinkTime=performance.now()+3000;
-let isBlinking=false,blinkStartTime=0;
 
 function summarize(t){
   const clean=(t||'').replace(/\s+/g,' ').trim();
@@ -49,17 +46,6 @@ function draw(t){
   if(document.hidden||t-lastDraw<32)return;
   lastDraw=t;
 
-  if(!isBlinking&&t>nextBlinkTime){
-    isBlinking=true;
-    blinkStartTime=t;
-    nextBlinkTime=t+3500+Math.random()*2000;
-  }
-  if(isBlinking){
-    let progress=(t-blinkStartTime)/160;
-    if(progress>=1){isBlinking=false;blinkFactor=0}
-    else{blinkFactor=Math.sin(progress*Math.PI)}
-  }
-
   let a=0,o=0;
   if(speech){
     lastActivity=t;
@@ -70,12 +56,12 @@ function draw(t){
       else if([4,5,6,7,20].includes(v))vowelType='IE';
       else if([8,9,10,11,12].includes(v))vowelType='O';
       else vowelType='U';
-      o=(vowelType==='O'||vowelType==='U')?1:(vowelType==='IE'?-0.5:0);
+      o=(vowelType==='O'||vowelType==='U')?.7:(vowelType==='IE'?-0.3:0);
     }
   }
   if(window.liveMeter){
     a=window.liveMeter();
-    o=a*.4;
+    o=a*.35;
     if(a>.03)lastActivity=t;
   }
 
@@ -122,35 +108,35 @@ function draw(t){
 
   let W=img.naturalWidth/1024,H=img.naturalHeight/1024;
 
-  for(let x=444;x<580;x+=2){
-    let d=(x-512)/66,k=Math.max(0,1-d*d);
+  for(let x=456;x<568;x+=2){
+    let d=(x-512)/56,k=Math.max(0,1-d*d);
     let edge=Math.exp(-((Math.abs(d)-.88)**2)/.035);
-    let seam=580+3*Math.cos(d*3.4)-1.5*Math.cos(d*6);
-    let heightMult=(vowelType==='A')?1.2:(vowelType==='IE')?.65:(vowelType==='O')?1.1:.85;
-    let widthMult=(vowelType==='IE')?1.25:(vowelType==='U'||vowelType==='O')?.75:1.0;
-    let up=seam-level*4.5*k*heightMult-(joy?3.5:soft?-1:0)*edge;
-    let down=up+level*21*k*heightMult;
-    let dx=512+(x-512)*widthMult-round*3.5*d*k;
-    let ww=2.8*widthMult;
+    let seam=580+2.5*Math.cos(d*3.2);
+    let heightMult=(vowelType==='A')?1.05:(vowelType==='IE')?.6:(vowelType==='O')?.95:.75;
+    let widthMult=(vowelType==='IE')?1.12:(vowelType==='U'||vowelType==='O')?.82:1.0;
+    let up=seam-level*3*k*heightMult-(joy?2.5:soft?-0.8:0)*edge;
+    let down=up+level*13*k*heightMult;
+    let dx=512+(x-512)*widthMult-round*2.2*d*k;
+    let ww=2.6*widthMult;
 
-    ctx.drawImage(img,x*W,548*H,2.5*W,(seam-548)*H,dx,548,ww,up-548);
-    if(down-up>.35){
-      ctx.fillStyle='#4a222a';
-      ctx.fillRect(dx,up-.2,ww,down-up+.7);
-      if(level>.45&&k>.2){
-        ctx.fillStyle='#d4b9ad';
-        ctx.fillRect(dx,up,ww,(down-up)*.24);
+    ctx.drawImage(img,x*W,556*H,2.4*W,(seam-556)*H,dx,556,ww,up-556);
+    if(down-up>.4){
+      ctx.fillStyle='#592830';
+      ctx.fillRect(dx,up,ww,down-up);
+      if(level>.5&&k>.25){
+        ctx.fillStyle='#d8bdb2';
+        ctx.fillRect(dx,up,ww,(down-up)*.2);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.5*W,(636-seam)*H,dx,down,ww,636-down);
+    ctx.drawImage(img,x*W,seam*H,2.4*W,(624-seam)*H,dx,down,ww,624-down);
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
     let w=Math.cos((x-cx)/74*Math.PI/2)**2;
     let isLeftEye=cx===414;
-    let qnOffset=qn?(isLeftEye?-7:-3):0;
-    let sryOffset=sry?(w>.5?-5:2):0;
-    let dy=w*(wow?-8:soft?-3:joy?-2:qnOffset+sryOffset);
+    let qnOffset=qn?(isLeftEye?-6:-2.5):0;
+    let sryOffset=sry?(w>.5?-4:1.5):0;
+    let dy=w*(wow?-7:soft?-2.5:joy?-1.5:qnOffset+sryOffset);
     if(dy!==0){
       ctx.drawImage(img,x*W,330*H,3.5*W,48*H,x,330,3.5,48+dy);
       ctx.drawImage(img,x*W,378*H,3.5*W,34*H,x,378+dy,3.5,34-dy);
@@ -161,18 +147,6 @@ function draw(t){
     let ix=Math.max(-8,Math.min(8,Math.round(8*lookX)));
     let iy=Math.max(-4,Math.min(4,Math.round(4*lookY)));
     if(ix||iy)ctx.drawImage(g.atlas,(ix+8)*301,(iy+4)*57,301,57,361,366,301,57);
-  }
-
-  if(blinkFactor>0.05){
-    ctx.save();
-    for(let cx of [414,610]){
-      let blinkH=28*blinkFactor;
-      ctx.beginPath();
-      ctx.ellipse(cx,376+blinkH*.2,38,blinkH,0,0,Math.PI*2);
-      ctx.fillStyle='rgba(230,210,198,0.92)';
-      ctx.fill();
-    }
-    ctx.restore();
   }
 }
 
