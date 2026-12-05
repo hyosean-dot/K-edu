@@ -38,13 +38,17 @@ function draw(t){
   if(speech){
     lastActivity=t;
     let f=speech.at+(t-speech.time)/speech.ms,i=Math.floor(f),ch=speech.text[i]||'',c=ch.charCodeAt(0)-44032,v=Math.floor(c/28)%21;
-    if(ch.trim()&&!/[.,!?…]/.test(ch)){
-      a=(c>=0&&c<11172?([0,2,4,6].includes(v)?1:[8,12,13,17].includes(v)?.72:.48):.56)*(.22+.78*Math.sin(Math.PI*(f-i))**.8);
+    if(ch.trim()&&!/[.,!?…\s]/.test(ch)){
+      let baseAmp=(c>=0&&c<11172?([0,2,4,6].includes(v)?1:[8,12,13,17].includes(v)?.72:.46):.52);
+      let env=0.18+0.82*(Math.sin(Math.PI*((f-i)%1))**0.75);
+      a=baseAmp*env;
       if([0,1,2,3].includes(v))vowelType='A';
       else if([4,5,6,7,20].includes(v))vowelType='IE';
       else if([8,9,10,11,12].includes(v))vowelType='O';
       else vowelType='U';
-      o=(vowelType==='O'||vowelType==='U')?.7:(vowelType==='IE'?-0.3:0);
+      o=(vowelType==='O'||vowelType==='U')?.68:(vowelType==='IE'?-0.28:0.05);
+    }else{
+      a=0.04;
     }
   }
   if(window.liveMeter){
@@ -53,8 +57,8 @@ function draw(t){
     if(a>.03)lastActivity=t;
   }
 
-  level+=(a-level)*.56;
-  round+=(o-round)*.34;
+  level+=(a-level)*.48;
+  round+=(o-round)*.32;
 
   const g=window.seraEyes;
   const hasPerson=Boolean(g&&g.detected);
@@ -96,27 +100,27 @@ function draw(t){
 
   let W=img.naturalWidth/1024,H=img.naturalHeight/1024;
 
-  for(let x=472;x<552;x+=2){
-    let d=(x-512)/40,k=Math.max(0,1-d*d);
-    let seam=578+1.8*Math.cos(d*2.6);
-    let heightMult=(vowelType==='A')?1.0:(vowelType==='IE')?.58:(vowelType==='O')?.92:.72;
-    let widthMult=(vowelType==='IE')?1.08:(vowelType==='U'||vowelType==='O')?.86:1.0;
-    let openH=level*12.5*k*heightMult;
-    let up=seam-openH*0.36-(joy?1.4:0)*k;
-    let down=seam+openH*0.64;
-    let dx=512+(x-512)*widthMult-round*1.5*d*k;
-    let ww=2.3*widthMult;
+  for(let x=474;x<550;x+=2){
+    let d=(x-512)/38,k=Math.max(0,1-d*d);
+    let seam=583+1.8*Math.cos(d*2.5);
+    let heightMult=(vowelType==='A')?0.95:(vowelType==='IE')?.52:(vowelType==='O')?.88:.68;
+    let widthMult=(vowelType==='IE')?1.06:(vowelType==='U'||vowelType==='O')?.86:1.0;
+    let openH=level*10.2*k*heightMult;
+    let up=seam-openH*0.34-(joy?1.2:0)*k;
+    let down=seam+openH*0.66;
+    let dx=512+(x-512)*widthMult-round*1.3*d*k;
+    let ww=2.25*widthMult;
 
-    ctx.drawImage(img,x*W,556*H,2.2*W,(seam-556)*H,dx,556,ww,Math.max(0,up-556));
+    ctx.drawImage(img,x*W,562*H,2.2*W,(seam-562)*H,dx,562,ww,Math.max(0,up-562));
     if(down-up>0.6){
       ctx.fillStyle='#5c2832';
       ctx.fillRect(dx,up,ww,down-up);
-      if(level>0.5&&k>0.3){
+      if(level>0.58&&k>0.32){
         ctx.fillStyle='#dcc2b7';
-        ctx.fillRect(dx,up,ww,(down-up)*0.22);
+        ctx.fillRect(dx,up,ww,(down-up)*0.2);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.2*W,(612-seam)*H,dx,down,ww,Math.max(0,612-down));
+    ctx.drawImage(img,x*W,seam*H,2.2*W,(618-seam)*H,dx,down,ww,Math.max(0,618-down));
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
