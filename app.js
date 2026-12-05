@@ -40,25 +40,25 @@ function draw(t){
     let f=speech.at+(t-speech.time)/speech.ms,i=Math.floor(f),ch=speech.text[i]||'',c=ch.charCodeAt(0)-44032,v=Math.floor(c/28)%21;
     if(ch.trim()&&!/[.,!?…\s]/.test(ch)){
       let baseAmp=(c>=0&&c<11172?([0,2,4,6].includes(v)?1:[8,12,13,17].includes(v)?.72:.46):.52);
-      let env=0.18+0.82*(Math.sin(Math.PI*((f-i)%1))**0.75);
+      let env=0.22+0.78*(Math.sin(Math.PI*((f-i)%1))**0.72);
       a=baseAmp*env;
       if([0,1,2,3].includes(v))vowelType='A';
       else if([4,5,6,7,20].includes(v))vowelType='IE';
       else if([8,9,10,11,12].includes(v))vowelType='O';
       else vowelType='U';
-      o=(vowelType==='O'||vowelType==='U')?.68:(vowelType==='IE'?-0.28:0.05);
+      o=(vowelType==='O'||vowelType==='U')?.75:(vowelType==='IE'?-0.3:0.06);
     }else{
-      a=0.04;
+      a=0.05;
     }
   }
   if(window.liveMeter){
     a=window.liveMeter();
-    o=a*.35;
+    o=a*.38;
     if(a>.03)lastActivity=t;
   }
 
-  level+=(a-level)*.48;
-  round+=(o-round)*.32;
+  level+=(a-level)*.55;
+  round+=(o-round)*.36;
 
   const g=window.seraEyes;
   const hasPerson=Boolean(g&&g.detected);
@@ -102,25 +102,25 @@ function draw(t){
 
   for(let x=474;x<550;x+=2){
     let d=(x-512)/38,k=Math.max(0,1-d*d);
-    let seam=598+2.0*Math.cos(d*2.5);
-    let heightMult=(vowelType==='A')?1.0:(vowelType==='IE')?.54:(vowelType==='O')?.92:.7;
-    let widthMult=(vowelType==='IE')?1.06:(vowelType==='U'||vowelType==='O')?.86:1.0;
-    let openH=level*11.0*k*heightMult;
-    let up=seam-openH*0.35-(joy?1.2:0)*k;
-    let down=seam+openH*0.65;
-    let dx=512+(x-512)*widthMult-round*1.3*d*k;
-    let ww=2.25*widthMult;
+    let seam=560+1.6*Math.cos(d*2.4);
+    let heightMult=(vowelType==='A')?1.12:(vowelType==='IE')?.62:(vowelType==='O')?.98:.78;
+    let widthMult=(vowelType==='IE')?1.08:(vowelType==='U'||vowelType==='O')?.84:1.0;
+    let openH=level*15.5*k*heightMult;
+    let up=seam-openH*0.36-(joy?1.4:0)*k;
+    let down=seam+openH*0.64;
+    let dx=512+(x-512)*widthMult-round*1.6*d*k;
+    let ww=2.3*widthMult;
 
-    ctx.drawImage(img,x*W,576*H,2.2*W,(seam-576)*H,dx,576,ww,Math.max(0,up-576));
+    ctx.drawImage(img,x*W,540*H,2.2*W,(seam-540)*H,dx,540,ww,Math.max(0,up-540));
     if(down-up>0.6){
-      ctx.fillStyle='#5c2832';
+      ctx.fillStyle='#4a1e26';
       ctx.fillRect(dx,up,ww,down-up);
-      if(level>0.58&&k>0.32){
-        ctx.fillStyle='#dcc2b7';
-        ctx.fillRect(dx,up,ww,(down-up)*0.2);
+      if(level>0.52&&k>0.3){
+        ctx.fillStyle='#dfd0c8';
+        ctx.fillRect(dx,up,ww,(down-up)*0.24);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.2*W,(632-seam)*H,dx,down,ww,Math.max(0,632-down));
+    ctx.drawImage(img,x*W,seam*H,2.2*W,(592-seam)*H,dx,down,ww,Math.max(0,592-down));
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
