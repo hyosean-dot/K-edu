@@ -96,27 +96,27 @@ function draw(t){
 
   let W=img.naturalWidth/1024,H=img.naturalHeight/1024;
 
-  for(let x=476;x<548;x+=2){
-    let d=(x-512)/36,k=Math.max(0,1-d*d);
-    let seam=566+1.5*Math.cos(d*2.5);
-    let heightMult=(vowelType==='A')?0.78:(vowelType==='IE')?.44:(vowelType==='O')?.72:.56;
-    let widthMult=(vowelType==='IE')?1.04:(vowelType==='U'||vowelType==='O')?.9:1.0;
-    let openH=level*7.5*k*heightMult;
-    let up=seam-openH*0.32-(joy?1.0:0)*k;
-    let down=seam+openH*0.68;
-    let dx=512+(x-512)*widthMult-round*1.0*d*k;
-    let ww=2.2*widthMult;
+  for(let x=472;x<552;x+=2){
+    let d=(x-512)/40,k=Math.max(0,1-d*d);
+    let seam=578+1.8*Math.cos(d*2.6);
+    let heightMult=(vowelType==='A')?1.0:(vowelType==='IE')?.58:(vowelType==='O')?.92:.72;
+    let widthMult=(vowelType==='IE')?1.08:(vowelType==='U'||vowelType==='O')?.86:1.0;
+    let openH=level*12.5*k*heightMult;
+    let up=seam-openH*0.36-(joy?1.4:0)*k;
+    let down=seam+openH*0.64;
+    let dx=512+(x-512)*widthMult-round*1.5*d*k;
+    let ww=2.3*widthMult;
 
-    ctx.drawImage(img,x*W,548*H,2.1*W,(seam-548)*H,dx,548,ww,Math.max(0,up-548));
+    ctx.drawImage(img,x*W,556*H,2.2*W,(seam-556)*H,dx,556,ww,Math.max(0,up-556));
     if(down-up>0.6){
       ctx.fillStyle='#5c2832';
       ctx.fillRect(dx,up,ww,down-up);
-      if(level>0.55&&k>0.3){
+      if(level>0.5&&k>0.3){
         ctx.fillStyle='#dcc2b7';
         ctx.fillRect(dx,up,ww,(down-up)*0.22);
       }
     }
-    ctx.drawImage(img,x*W,seam*H,2.1*W,(598-seam)*H,dx,down,ww,Math.max(0,598-down));
+    ctx.drawImage(img,x*W,seam*H,2.2*W,(612-seam)*H,dx,down,ww,Math.max(0,612-down));
   }
 
   for(let cx of [414,610])for(let x=cx-74;x<cx+74;x+=3){
